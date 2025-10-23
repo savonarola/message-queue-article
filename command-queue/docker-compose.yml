@@ -1,0 +1,23 @@
+services:
+  emqx:
+    image: emqx/emqx:6.0.0
+    ports:
+      - "1883:1883"
+      - "18083:18083"
+    environment:
+      - "EMQX_API_KEY__BOOTSTRAP_FILE=/opt/emqx/etc/api-keys.txt"
+    volumes:
+      - ./api-keys.txt:/opt/emqx/etc/api-keys.txt:ro
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 5s
+      timeout: 25s
+      retries: 5
+  command-producer:
+    build: ./producer
+    depends_on:
+      - emqx
+  consumer:
+    build: ./consumer
+    depends_on:
+      - emqx
